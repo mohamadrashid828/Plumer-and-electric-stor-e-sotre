@@ -1,0 +1,119 @@
+@import '@fontsource/vazirmatn/400.css';
+@import '@fontsource/vazirmatn/500.css';
+@import '@fontsource/vazirmatn/600.css';
+@import '@fontsource/vazirmatn/700.css';
+@import '@fontsource/vazirmatn/800.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/600.css';
+@import '@fontsource/jetbrains-mono/700.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+
+/**
+ * Counter mode is the default: big targets for a touch screen beside the till.
+ * PC mode shrinks the root font, and because Tailwind sizes in rem the entire
+ * interface scales down with it — more rows on screen, same code.
+ */
+html[data-density='pc'] { font-size: 81.25%; }          /* 16px -> 13px */
+html[data-density='pc'] .tile-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+html[data-density='pc'] .card-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+html[data-density='pc'] .cat-chip { height: 3.1rem; width: 4.6rem; }
+
+/* Arbitrary pixel sizes cannot ride the rem scale, so they are named here. */
+html[data-density='pc'] .action-btn { height: 3.6rem; }
+html[data-density='pc'] .action-sq { height: 3.6rem; width: 3.6rem; }
+
+body {
+  @apply bg-canvas text-slate-200 antialiased;
+  font-family: 'Vazirmatn', 'Noto Sans Arabic', system-ui, sans-serif;
+  overscroll-behavior: none;
+  /* A soft light from the top keeps a flat dark UI from looking like a void. */
+  background-image: radial-gradient(90rem 50rem at 50% -20rem, #17213a 0%, #0B0F19 60%);
+  background-attachment: fixed;
+}
+
+/* Prices, quantities and codes stay monospaced and LTR inside Kurdish text. */
+.num {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 99px; border: 3px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: #475569; background-clip: content-box; }
+
+@layer components {
+  .panel { @apply bg-surface/80 border border-grid/80 rounded-2xl backdrop-blur-sm; }
+
+  .input {
+    @apply bg-canvas/80 border-2 border-grid rounded-xl px-3 py-2.5 text-base text-slate-100
+           outline-none transition-colors focus:border-accent placeholder:text-slate-500;
+  }
+  .input-lg { @apply input text-xl font-bold py-3; }
+
+  /* Buttons are deliberately large: this runs on a counter, often one-handed. */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-base font-bold
+           transition-all active:scale-[0.97] disabled:opacity-35 disabled:cursor-not-allowed
+           disabled:active:scale-100 select-none;
+  }
+  .btn-amber { @apply btn bg-accent text-slate-900 shadow-lg shadow-amber-500/20 hover:bg-amber-400; }
+  .btn-green { @apply btn bg-cash text-slate-900 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400; }
+  .btn-red   { @apply btn bg-debt text-white shadow-lg shadow-red-500/20 hover:bg-red-500; }
+  .btn-ghost { @apply btn bg-grid/50 text-slate-200 hover:bg-grid; }
+  .btn-icon  { @apply inline-flex items-center justify-center rounded-xl transition-all
+                      active:scale-95 text-slate-400 hover:bg-grid hover:text-slate-100; }
+
+  .badge { @apply inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold; }
+  .th    { @apply text-xs text-slate-400 font-bold px-3 py-2.5; }
+  .td    { @apply px-3; }
+  .row   { @apply h-16 border-b border-grid/50; }
+
+  /* Any square, tappable thing: category chip, numpad key, icon choice. */
+  .tap {
+    @apply flex items-center justify-center rounded-xl border-2 border-grid bg-canvas/70
+           transition-all active:scale-95 hover:border-slate-500;
+  }
+}
+
+/* ------------------------------------------------------------ printing */
+.print-only { display: none; }
+
+@media print {
+  body { background: #fff !important; color: #000 !important; background-image: none !important; }
+  .screen-only { display: none !important; }
+  .print-only { display: block !important; }
+  @page { margin: 0; }
+}
+
+/* 80mm thermal roll */
+@media print {
+  .receipt-80 {
+    width: 72mm; margin: 0 auto; padding: 3mm 0; direction: rtl;
+    font-family: 'Vazirmatn', sans-serif; font-size: 11px; line-height: 1.45; color: #000;
+  }
+  .receipt-80 .num { font-family: 'JetBrains Mono', monospace; }
+  .receipt-80 table { width: 100%; border-collapse: collapse; }
+  .receipt-80 td { padding: 1px 0; vertical-align: top; }
+  .receipt-80 .rule { border-top: 1px dashed #000; margin: 4px 0; }
+  .receipt-80 .big { font-size: 15px; font-weight: 700; }
+}
+
+/* A4 statement */
+@media print {
+  .sheet-a4 {
+    width: 190mm; margin: 0 auto; padding: 12mm 10mm; color: #000; direction: rtl;
+    font-family: 'Vazirmatn', sans-serif; font-size: 11px;
+  }
+  .sheet-a4 table { width: 100%; border-collapse: collapse; }
+  .sheet-a4 th, .sheet-a4 td { border: 1px solid #555; padding: 4px 6px; }
+  .sheet-a4 thead { background: #eee; }
+  .sheet-a4 .num { font-family: 'JetBrains Mono', monospace; }
+}
